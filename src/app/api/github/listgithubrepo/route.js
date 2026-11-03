@@ -11,7 +11,7 @@ export async function POST(req) {
         const page = body.page || 1;
         const per_page = body.per_page || 100;
 
-        console.log(page, per_page);
+        // console.log(page, per_page);
 
         if (!gitToken) {
             return NextResponse.json(

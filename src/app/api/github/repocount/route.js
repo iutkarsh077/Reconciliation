@@ -43,7 +43,7 @@ export async function GET() {
 
         return NextResponse.json({ count: totalRepos });
     } catch (error) {
-        console.log(error);
+        // console.log(error);
         return NextResponse.json({ error: "Failed to fetch repositories" }, { status: 500 });
     }
 }

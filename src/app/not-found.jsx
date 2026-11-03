@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FaGithub } from "react-icons/fa";
 
 export const metadata = {
   title: "404 - Page Not Found | AI Code Review",
@@ -8,83 +7,41 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-zinc-950 text-zinc-100 p-6 relative overflow-hidden font-sans">
-      {/* Background ambient glow effects */}
-      <div
-        aria-hidden="true"
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute bottom-1/4 right-1/3 w-80 h-80 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"
-      />
-
-      <div className="relative z-10 max-w-lg w-full text-center space-y-6">
-        {/* Brand / Logo */}
-        <div className="inline-flex items-center justify-center p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 shadow-xl shadow-black/40">
-          <FaGithub className="w-8 h-8 text-white" />
+    <main className="min-h-screen box-border bg-[#0B0D10] text-[#E8ECEF] flex items-center justify-center px-6 py-10">
+      <div className="w-full max-w-[520px] flex flex-col gap-8">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-xl bg-[#F3F5F7] flex items-center justify-center">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#0B0D10" aria-hidden="true">
+              <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z" />
+            </svg>
+          </div>
+          <span className="font-semibold text-[15px] text-[#A7B0B8]">PR Review</span>
         </div>
 
-        {/* 404 Visual badge */}
-        <div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-400 mb-3">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            404 Error
-          </span>
-          <h1 className="text-6xl sm:text-7xl font-extrabold tracking-tight text-white">
-            Page Not Found
+        <div className="flex flex-col gap-3.5">
+          <h1 className="m-0 text-[46px] leading-[1.08] font-extrabold tracking-[-0.03em]">
+            This page is not
+            <br />
+            in the diff.
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-md mx-auto leading-relaxed">
-            The page you are looking for doesn&apos;t exist, has been removed, or requires authentication.
+          <p className="m-0 text-[17px] leading-[1.55] text-[#A7B0B8]">
+            The page you are looking for doesn&apos;t exist, has been moved, or needs a GitHub session.
           </p>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <div className="flex flex-col gap-3">
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-white text-zinc-950 hover:bg-zinc-200 shadow-md transition cursor-pointer"
+            className="h-14 rounded-xl bg-[#3DDC97] text-[#06130D] text-base font-extrabold flex items-center justify-center"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-              />
-            </svg>
-            Return to Dashboard
+            Return to repositories
           </Link>
-
           <Link
             href="/login"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 hover:border-zinc-700 transition cursor-pointer"
+            className="h-14 rounded-xl border border-[#2A323A] bg-transparent text-[#E8ECEF] text-base font-semibold flex items-center justify-center"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
-              />
-            </svg>
-            Go to Login
+            Connect with GitHub
           </Link>
-        </div>
-
-        {/* Footer info */}
-        <div className="pt-6 border-t border-zinc-900 text-xs text-zinc-600">
-          AI Code Review • Automated GitHub Pull Request Reviews
         </div>
       </div>
     </main>

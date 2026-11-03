@@ -30,7 +30,7 @@ export async function POST(req) {
         const body = JSON.parse(rawBody);
 
         if (event === "ping") {
-            console.log("GitHub Webhook ping received successfully:", body.zen);
+            // console.log("GitHub Webhook ping received successfully:", body.zen);
             return NextResponse.json({
                 message: "Pong! Webhook connected successfully.",
                 zen: body.zen,
@@ -149,15 +149,15 @@ export async function POST(req) {
             })
         );
 
-        console.log("Processed Pull Request:", {
-            action,
-            repository: `${owner}/${repo}`,
-            pullNumber,
-            title: body.pull_request.title,
-            headSha,
-            changedFilesCount: filesWithPatchesAndCode.length,
+        // console.log("Processed Pull Request:", {
+        //     action,
+        //     repository: `${owner}/${repo}`,
+        //     pullNumber,
+        //     title: body.pull_request.title,
+        //     headSha,
+        //     changedFilesCount: filesWithPatchesAndCode.length,
             // filesWithPatchesAndCode
-        });
+        // });
 
         let reviewComment = null;
         let commentUrl = null;
@@ -249,13 +249,13 @@ You MUST structure your response strictly into the following 4 sections using cl
                 if (commentResponse.ok) {
                     const commentData = await commentResponse.json();
                     commentUrl = commentData.html_url;
-                    console.log(`Successfully posted PR review comment to PR #${pullNumber}:`, commentUrl);
+                    // console.log(`Successfully posted PR review comment to PR #${pullNumber}:`, commentUrl);
                 } else {
-                    console.error("Failed to post comment to GitHub PR:", await commentResponse.text());
+                    // console.error("Failed to post comment to GitHub PR:", await commentResponse.text());
                 }
             }
         } catch (aiError) {
-            console.error("Error during AI review or GitHub commenting:", aiError);
+            // console.error("Error during AI review or GitHub commenting:", aiError);
         }
 
         return NextResponse.json({

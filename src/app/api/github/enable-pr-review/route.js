@@ -147,7 +147,7 @@ export async function POST(req) {
         });
 
     } catch (error) {
-        console.log(error);
+        // console.log(error);
         return NextResponse.json({ message: "Internal Server error", statusText: false }, { status: 500 })
     }
 }

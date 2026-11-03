@@ -1,21 +1,16 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "../providers/ReduxProvider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const manrope = Manrope({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "800"],
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL;
 
 export const viewport = {
-  themeColor: "#09090b",
+  themeColor: "#0B0D10",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -160,10 +155,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${manrope.className} h-full antialiased`}>
       <head>
         <script
           type="application/ld+json"

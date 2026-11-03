@@ -66,7 +66,7 @@ export async function POST(req) {
                         },
                     }
                 );
-                console.log("Deleted GitHub webhook response status:", response.status);
+                // console.log("Deleted GitHub webhook response status:", response.status);
             } catch (githubError) {
                 if (githubError.response?.status !== 404) {
                     console.error(
@@ -90,7 +90,7 @@ export async function POST(req) {
             $or: deleteConditions,
         });
 
-        console.log("Removed from MongoDB SubscribedRepos:", deleted?._id);
+        // console.log("Removed from MongoDB SubscribedRepos:", deleted?._id);
 
         return NextResponse.json({
             message: "PR review disabled and webhook removed successfully",

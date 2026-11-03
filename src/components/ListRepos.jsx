@@ -4,13 +4,12 @@ import axios from "axios";
 import { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setGitHubRepos } from "../features/RepoSlice";
-import { FaGithub } from "react-icons/fa";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 
 const LANGUAGE_COLORS = {
-    JavaScript: "#f7df1e",
-    TypeScript: "#3178c6",
+    JavaScript: "#F1E05A",
+    TypeScript: "#5B9BF0",
     Python: "#3572A5",
     HTML: "#e34c26",
     CSS: "#563d7c",
@@ -254,170 +253,93 @@ const ListRepoPage = () => {
 
     const totalPages = Math.ceil(totalRepos / 100) || 1;
 
+    const enabledCount = Array.isArray(subscribedRepos) ? subscribedRepos.length : 0;
+
     return (
-        <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-10 font-sans">
-            <div className="max-w-7xl mx-auto space-y-8">
-                <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-800">
+        <div className="min-h-screen box-border bg-[#0B0D10] text-[#E8ECEF] px-5 py-8 sm:px-10 sm:py-12">
+            <div className="max-w-[1200px] mx-auto flex flex-col gap-7">
+                <header className="flex justify-between items-end flex-wrap gap-4">
                     <div>
-                        <div className="flex items-center gap-3">
-                            <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 shadow-inner">
-                                <FaGithub className="w-6 h-6 text-white" />
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-bold tracking-tight text-white">
-                                    Your Repositories
-                                </h1>
-                                <p className="text-sm text-zinc-400">
-                                    Review and Analyze Your Code with AI Power
-                                </p>
-                            </div>
-                        </div>
+                        <h1 className="m-0 text-[34px] font-extrabold tracking-[-0.02em]">Repositories</h1>
+                        <p className="mt-1.5 mb-0 text-[15px] text-[#A7B0B8]">
+                            Turn on reviews for the repos you want covered. {enabledCount} of {totalRepos || repos.length} enabled.
+                        </p>
                     </div>
-
-                    <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-900 border border-zinc-800 text-zinc-300">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            Total: <strong className="text-white font-semibold">{totalRepos}</strong>
-                        </span>
-
-                        <button
-                            onClick={fetchRepoData}
-                            disabled={isLoading}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 hover:border-zinc-700 transition disabled:opacity-50 cursor-pointer"
-                            title="Refresh repositories"
-                        >
-                            <svg
-                                className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`}
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                />
-                            </svg>
-                            Refresh
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={fetchRepoData}
+                        disabled={isLoading}
+                        className="h-10 px-4 rounded-[10px] border border-[#2A323A] bg-transparent text-[#E8ECEF] text-sm font-semibold hover:bg-[#11151A] disabled:opacity-50"
+                    >
+                        Refresh
+                    </button>
                 </header>
 
-                <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                    <div className="relative flex-1 max-w-md">
-                        <svg
-                            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                            />
-                        </svg>
+                <section className="flex gap-3 flex-wrap items-center">
+                    <label className="flex-1 min-w-[260px] relative">
+                        <span className="absolute w-px h-px overflow-hidden">Find a repository</span>
                         <input
                             type="text"
-                            placeholder="Find a repository..."
+                            placeholder="Find a repository"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 text-sm bg-zinc-900/90 border border-zinc-800 rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-600 focus:border-zinc-600 transition"
+                            className="w-full box-border h-11 rounded-[10px] border border-[#2A323A] bg-[#11151A] text-[#E8ECEF] px-3.5 text-sm outline-none focus:border-[#3DDC97]"
                         />
-                        {searchQuery && (
-                            <button
-                                onClick={() => setSearchQuery("")}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500 hover:text-zinc-300"
-                            >
-                                Clear
-                            </button>
-                        )}
-                    </div>
+                    </label>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <button
-                            onClick={() => setShowSubscribedOnly((prev) => !prev)}
-                            className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition cursor-pointer flex items-center gap-2 ${
-                                showSubscribedOnly
-                                    ? "bg-zinc-800 text-white shadow-sm ring-1 ring-zinc-700"
-                                    : "bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
-                            }`}
-                        >
-                            <span>Subscribed Repositories</span>
-                            {Array.isArray(subscribedRepos) && subscribedRepos.length > 0 && (
-                                <span
-                                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                                        showSubscribedOnly ? "bg-zinc-700 text-white" : "bg-zinc-800 text-zinc-300"
-                                    }`}
-                                >
-                                    {subscribedRepos.length}
-                                </span>
-                            )}
-                        </button>
-
-                        <div className="inline-flex rounded-lg bg-zinc-900 border border-zinc-800 p-0.5 text-xs">
-                            {["all", "public", "private"].map((filter) => (
+                    <div className="flex bg-[#11151A] border border-[#2A323A] rounded-[10px] p-[3px] gap-0.5">
+                        {["all", "public", "private"].map((filter) => {
+                            const active = visibilityFilter === filter && !showSubscribedOnly;
+                            return (
                                 <button
                                     key={filter}
+                                    type="button"
                                     onClick={() => {
                                         setVisibilityFilter(filter);
-                                        if (filter === "all") {
-                                            setShowSubscribedOnly(false);
-                                        }
+                                        setShowSubscribedOnly(false);
                                     }}
-                                    className={`px-3 py-1.5 rounded-md font-medium capitalize transition cursor-pointer ${
-                                        visibilityFilter === filter && (!showSubscribedOnly || filter !== "all")
-                                            ? "bg-zinc-800 text-white shadow-sm"
-                                            : "text-zinc-400 hover:text-zinc-200"
+                                    className={`h-9 px-4 border-0 rounded-lg text-sm font-semibold capitalize ${
+                                        active
+                                            ? "bg-[#E8ECEF] text-[#0B0D10]"
+                                            : "bg-transparent text-[#A7B0B8]"
                                     }`}
                                 >
                                     {filter}
                                 </button>
-                            ))}
-                        </div>
-
-                        <select
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value)}
-                            className="px-3 py-1.5 text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-zinc-600 cursor-pointer"
-                        >
-                            <option value="updated">Recently Updated</option>
-                            <option value="stars">Most Stars</option>
-                            <option value="name">Name (A-Z)</option>
-                        </select>
+                            );
+                        })}
                     </div>
+
+                    <button
+                        type="button"
+                        onClick={() => setShowSubscribedOnly((prev) => !prev)}
+                        className={`h-11 px-4 rounded-[10px] text-sm font-semibold ${
+                            showSubscribedOnly
+                                ? "border border-[#2F6B52] bg-[#12261D] text-[#5FE0A6]"
+                                : "border border-[#2A323A] bg-[#11151A] text-[#E8ECEF]"
+                        }`}
+                    >
+                        Enabled only · {enabledCount}
+                    </button>
+
+                    <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="h-11 px-4 rounded-[10px] border border-[#2A323A] bg-[#11151A] text-[#E8ECEF] text-sm font-semibold outline-none"
+                    >
+                        <option value="updated">Recently updated</option>
+                        <option value="stars">Most stars</option>
+                        <option value="name">Name (A-Z)</option>
+                    </select>
                 </section>
 
-                {showSubscribedOnly && (
-                    <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-xs text-zinc-300">
-                        <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-                            <span>
-                                Showing <strong>{filteredRepos.length}</strong> subscribed {filteredRepos.length === 1 ? "repository" : "repositories"}
-                            </span>
-                        </div>
-                        <button
-                            onClick={() => setShowSubscribedOnly(false)}
-                            className="text-xs text-zinc-400 hover:text-white underline cursor-pointer"
-                        >
-                            Show all repositories
-                        </button>
-                    </div>
-                )}
-
                 {error && (
-                    <div className="p-4 rounded-xl bg-red-950/40 border border-red-800/60 text-red-300 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span className="text-sm">{error}</span>
-                        </div>
+                    <div className="p-4 rounded-[14px] border border-[#5a2a2a] bg-[#1a1111] text-[#f0b4b4] flex items-center justify-between gap-3">
+                        <span className="text-sm">{error}</span>
                         <button
+                            type="button"
                             onClick={fetchRepoData}
-                            className="text-xs font-semibold px-3 py-1 bg-red-900/60 hover:bg-red-800/60 text-red-100 rounded-md transition"
+                            className="text-sm font-semibold px-3 h-9 rounded-[10px] border border-[#2A323A] bg-[#11151A] text-[#E8ECEF]"
                         >
                             Retry
                         </button>
@@ -425,50 +347,32 @@ const ListRepoPage = () => {
                 )}
 
                 {isLoading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {Array.from({ length: 6 }).map((_, index) => (
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
+                        {Array.from({ length: 9 }).map((_, index) => (
                             <div
                                 key={index}
-                                className="h-44 rounded-xl bg-zinc-900/60 border border-zinc-800/80 p-5 flex flex-col justify-between animate-pulse"
-                            >
-                                <div className="space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="h-4 bg-zinc-800 rounded w-1/2"></div>
-                                        <div className="h-4 bg-zinc-800 rounded-full w-14"></div>
-                                    </div>
-                                    <div className="h-3 bg-zinc-800/60 rounded w-5/6"></div>
-                                    <div className="h-3 bg-zinc-800/40 rounded w-2/3"></div>
-                                </div>
-                                <div className="flex items-center justify-between pt-4 border-t border-zinc-800/60">
-                                    <div className="h-3 bg-zinc-800 rounded w-20"></div>
-                                    <div className="h-3 bg-zinc-800 rounded w-12"></div>
-                                </div>
-                            </div>
+                                className="border border-[#1E242B] bg-[#11151A] rounded-[14px] p-5 h-[118px] animate-pulse"
+                            />
                         ))}
                     </div>
                 ) : filteredRepos.length === 0 ? (
-                    <div className="text-center py-16 px-4 rounded-2xl bg-zinc-900/30 border border-dashed border-zinc-800">
-                        <div className="inline-flex p-3 rounded-full bg-zinc-900 text-zinc-500 mb-4">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                            </svg>
-                        </div>
-                        <h3 className="text-base font-semibold text-zinc-200">
-                            {showSubscribedOnly ? "No subscribed repositories yet" : "No repositories found"}
+                    <div className="text-center py-16 px-4 rounded-[14px] border border-dashed border-[#2A323A] bg-[#11151A]">
+                        <h3 className="text-base font-semibold">
+                            {showSubscribedOnly ? "No enabled repositories yet" : "No repositories found"}
                         </h3>
-                        <p className="text-sm text-zinc-500 max-w-sm mx-auto mt-1">
+                        <p className="text-sm text-[#A7B0B8] max-w-sm mx-auto mt-1">
                             {showSubscribedOnly
-                                ? "You have not enabled review on any repositories yet. Toggle on any repository to subscribe."
+                                ? "Turn on reviews for any repository to see it here."
                                 : searchQuery
                                 ? `No repository matches "${searchQuery}". Try a different keyword.`
                                 : "No repositories are available under the selected filter."}
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
                         {filteredRepos.map((repo) => {
                             const langColor =
-                                (repo.language && LANGUAGE_COLORS[repo.language]) || "#71717a";
+                                (repo.language && LANGUAGE_COLORS[repo.language]) || "#8D97A1";
 
                             const isSubscribed = isSubscribedRepo(repo);
                             const matchingSub = Array.isArray(subscribedRepos)
@@ -492,126 +396,78 @@ const ListRepoPage = () => {
                             return (
                                 <div
                                     key={repo.id}
-                                    className="group relative flex flex-col justify-between rounded-xl bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-zinc-700 p-5 transition-all duration-200 hover:shadow-lg hover:shadow-black/50"
+                                    className={`bg-[#11151A] rounded-[14px] p-5 flex flex-col gap-[18px] ${
+                                        isSubscribed ? "border border-[#2F6B52]" : "border border-[#1E242B]"
+                                    }`}
                                 >
-                                    <div>
-                                        <div className="flex items-start justify-between gap-2 mb-2">
-                                            <Link
-                                                href={repo.html_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-base font-semibold text-zinc-100 hover:text-blue-400 group-hover:underline flex items-center gap-1.5 transition break-all"
-                                            >
-                                                {repo.name}
-                                                <svg
-                                                    className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition text-zinc-400 shrink-0"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                                                    />
-                                                </svg>
-                                            </Link>
-
-                                            <div className="flex items-center gap-2.5 shrink-0">
-                                                <span
-                                                    className={`text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${repo.private
-                                                        ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                                                        : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                                                        }`}
-                                                >
-                                                    {repo.private ? "Private" : "Public"}
-                                                </span>
-
-                                                <button
-                                                    type="button"
-                                                    role="switch"
-                                                    aria-checked={isSubscribed}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        toggleRepo(
-                                                            repo.owner?.login || repo.full_name?.split("/")[0],
-                                                            repo.name,
-                                                            repo.id,
-                                                            repo.html_url,
-                                                            isSubscribed,
-                                                            matchingSub?.hookId
-                                                        );
-                                                    }}
-                                                    title={isSubscribed ? "Deactivate" : "Activate"}
-                                                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-zinc-900 ${
-                                                        isSubscribed ? "bg-blue-600" : "bg-zinc-700 hover:bg-zinc-600"
-                                                    }`}
-                                                >
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                                                            isSubscribed ? "translate-x-4" : "translate-x-0"
-                                                        }`}
-                                                    />
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        {/* Description */}
-                                        <p className="text-xs text-zinc-400 line-clamp-2 min-h-[2rem] leading-relaxed">
-                                            {repo.description || "No description provided"}
-                                        </p>
+                                    <div className="flex justify-between items-center gap-3">
+                                        <Link
+                                            href={repo.html_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="font-semibold text-[17px] overflow-hidden text-ellipsis whitespace-nowrap text-[#E8ECEF] hover:text-[#5FE0A6]"
+                                        >
+                                            {repo.name}
+                                        </Link>
+                                        <span
+                                            className={`text-xs font-semibold px-2.5 py-[3px] rounded-full shrink-0 ${
+                                                repo.private
+                                                    ? "bg-[#2A2110] text-[#F5B94A]"
+                                                    : "bg-[#12261D] text-[#5FE0A6]"
+                                            }`}
+                                        >
+                                            {repo.private ? "Private" : "Public"}
+                                        </span>
                                     </div>
 
-                                    <div className="pt-4 mt-4 border-t border-zinc-800/60 flex items-center justify-between text-xs text-zinc-400">
-                                        <div className="flex items-center gap-3">
-                                            {repo.language && (
-                                                <div className="flex items-center gap-1.5">
-                                                    <span
-                                                        className="w-2.5 h-2.5 rounded-full"
-                                                        style={{ backgroundColor: langColor }}
-                                                    />
-                                                    <span>{repo.language}</span>
-                                                </div>
-                                            )}
-
-                                            {repo.stargazers_count > 0 && (
-                                                <div className="flex items-center gap-1 hover:text-zinc-200">
-                                                    <svg
-                                                        className="w-3.5 h-3.5 text-zinc-400"
-                                                        fill="currentColor"
-                                                        viewBox="0 0 24 24"
-                                                    >
-                                                        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                                                    </svg>
-                                                    <span>{repo.stargazers_count}</span>
-                                                </div>
-                                            )}
-
-                                            {repo.forks_count > 0 && (
-                                                <div className="flex items-center gap-1 hover:text-zinc-200">
-                                                    <svg
-                                                        className="w-3.5 h-3.5 text-zinc-400"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        viewBox="0 0 24 24"
-                                                    >
-                                                        <path
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            strokeWidth={2}
-                                                            d="M8 7v8a2 2 0 002 2h4M8 7a2 2 0 100-4 2 2 0 000 4zm8 8a2 2 0 100-4 2 2 0 000 4zm0-8a2 2 0 100-4 2 2 0 000 4z"
+                                    <div className="flex justify-between items-center border-t border-[#1E242B] pt-3.5 text-[13px] text-[#A7B0B8]">
+                                        <div className="flex gap-3.5 items-center min-w-0">
+                                            <span className="flex items-center gap-1.5">
+                                                {repo.language ? (
+                                                    <>
+                                                        <span
+                                                            className="w-[9px] h-[9px] rounded-full shrink-0"
+                                                            style={{ backgroundColor: langColor }}
                                                         />
-                                                    </svg>
-                                                    <span>{repo.forks_count}</span>
-                                                </div>
+                                                        {repo.language}
+                                                    </>
+                                                ) : (
+                                                    "No language"
+                                                )}
+                                            </span>
+                                            {repo.stargazers_count > 0 && (
+                                                <span>★ {repo.stargazers_count}</span>
                                             )}
+                                            <span className="truncate">
+                                                {formatRelativeTime(repo.updated_at).replace(/^about /, "")}
+                                            </span>
                                         </div>
-
-                                        <span className="text-[11px] text-zinc-500">
-                                            {formatRelativeTime(repo.updated_at)}
-                                        </span>
+                                        <button
+                                            type="button"
+                                            aria-pressed={isSubscribed}
+                                            aria-label={`${isSubscribed ? "Reviews on" : "Reviews off"}: ${repo.name}`}
+                                            onClick={() =>
+                                                toggleRepo(
+                                                    repo.owner?.login || repo.full_name?.split("/")[0],
+                                                    repo.name,
+                                                    repo.id,
+                                                    repo.html_url,
+                                                    isSubscribed,
+                                                    matchingSub?.hookId
+                                                )
+                                            }
+                                            className={`relative w-11 h-[26px] border-0 rounded-full p-0 shrink-0 ${
+                                                isSubscribed ? "bg-[#3DDC97]" : "bg-[#2A323A]"
+                                            }`}
+                                        >
+                                            <span
+                                                className={`absolute top-[3px] w-5 h-5 rounded-full ${
+                                                    isSubscribed
+                                                        ? "right-[3px] bg-[#06130D]"
+                                                        : "left-[3px] bg-[#C9D1D8]"
+                                                }`}
+                                            />
+                                        </button>
                                     </div>
                                 </div>
                             );
@@ -620,23 +476,25 @@ const ListRepoPage = () => {
                 )}
 
                 {totalPages > 1 && (
-                    <footer className="flex items-center justify-between pt-6 border-t border-zinc-800 text-xs text-zinc-400">
+                    <footer className="flex items-center justify-between pt-2 text-[13px] text-[#A7B0B8]">
                         <span>
-                            Showing page <strong>{currentPage}</strong> of <strong>{totalPages}</strong>
+                            Showing page <strong className="text-[#E8ECEF]">{currentPage}</strong> of{" "}
+                            <strong className="text-[#E8ECEF]">{totalPages}</strong>
                         </span>
-
                         <div className="flex items-center gap-2">
                             <button
+                                type="button"
                                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                                 disabled={currentPage === 1 || isLoading}
-                                className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 transition cursor-pointer"
+                                className="h-10 px-4 rounded-[10px] border border-[#2A323A] bg-[#11151A] text-[#E8ECEF] text-sm font-semibold disabled:opacity-40"
                             >
                                 Previous
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                                 disabled={currentPage === totalPages || isLoading}
-                                className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 transition cursor-pointer"
+                                className="h-10 px-4 rounded-[10px] border border-[#2A323A] bg-[#11151A] text-[#E8ECEF] text-sm font-semibold disabled:opacity-40"
                             >
                                 Next
                             </button>

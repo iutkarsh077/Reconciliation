@@ -28,7 +28,7 @@ export async function GET(){
 
         return NextResponse.json({message: "Subscribed repositories fetched successfully" , statusText: true, subscribedRepo}, { status: 200 })
     } catch (error) {
-        console.log(error);
+        // console.log(error);
         return NextResponse.json({message: "Internal Server Error" , statusText: false}, { status: 500 })
     }
 }

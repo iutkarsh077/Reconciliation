@@ -1,7 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { FaGithub, FaBolt, FaShieldAlt, FaLightbulb, FaArrowRight } from "react-icons/fa";
+
+const GitHubMark = ({ fill = "currentColor", size = 26 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} aria-hidden="true">
+        <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z" />
+    </svg>
+);
+
+const FEATURES = [
+    {
+        n: "01",
+        title: "Analyzes every push",
+        body: "Diffs are reviewed automatically when a PR opens or updates.",
+    },
+    {
+        n: "02",
+        title: "Flags risk early",
+        body: "Edge cases, security flaws and regression risks, before merge.",
+    },
+    {
+        n: "03",
+        title: "Suggests the fix",
+        body: "Clear, actionable comments, not a wall of noise.",
+    },
+];
 
 const GithubConnect = () => {
     const [isConnecting, setIsConnecting] = useState(false);
@@ -12,134 +35,89 @@ const GithubConnect = () => {
     };
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-blue-500/30">
-            <div
-                aria-hidden="true"
-                className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34rem] h-[34rem] bg-gradient-to-tr from-blue-600/15 via-indigo-600/10 to-purple-600/15 rounded-full blur-3xl pointer-events-none"
-            />
-            <div
-                aria-hidden="true"
-                className="absolute -bottom-20 -right-20 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"
-            />
-
-            <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-[linear-gradient(to_right,#27272a15_1px,transparent_1px),linear-gradient(to_bottom,#27272a15_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none"
-            />
-
-            <div className="relative z-10 max-w-md w-full">
-                <div className="rounded-3xl bg-zinc-900/70 border border-zinc-800/80 p-8 sm:p-10 shadow-2xl shadow-black/80 backdrop-blur-xl transition-all duration-300 hover:border-zinc-700/80">
-                    
-                    <div className="flex flex-col items-center text-center">
-                        <div className="relative mb-5 group">
-                            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 opacity-60 blur-md group-hover:opacity-100 transition duration-300" />
-                            <div className="relative p-4 rounded-2xl bg-zinc-900 border border-zinc-800 text-white shadow-xl flex items-center justify-center">
-                                <FaGithub className="w-9 h-9" />
-                            </div>
-                        </div>
-
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-zinc-800/80 border border-zinc-700/60 text-zinc-300 mb-3">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            AI-Powered Pull Request Reviews
-                        </span>
-
-                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                            Connect with GitHub
-                        </h1>
-
-                        <p className="mt-2.5 text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
-                            Supercharge your repository workflow. Get intelligent, automated code reviews right inside your pull requests.
-                        </p>
+        <main className="min-h-screen box-border bg-[#0B0D10] text-[#E8ECEF] flex items-center justify-center px-6 pt-5 pb-10 sm:px-10">
+            <div className="w-full max-w-[520px] flex flex-col gap-8">
+                <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-[#F3F5F7] flex items-center justify-center">
+                        <GitHubMark fill="#0B0D10" size={26} />
                     </div>
-
-                    <div className="mt-7 space-y-3 pt-6 border-t border-zinc-800/80">
-                        <div className="flex items-start gap-3 p-2.5 rounded-xl bg-zinc-950/40 border border-zinc-800/40">
-                            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">
-                                <FaBolt className="w-3.5 h-3.5" />
-                            </div>
-                            <div>
-                                <h2 className="text-xs font-semibold text-zinc-200">
-                                    Instant Automated Analysis
-                                </h2>
-                                <p className="text-[11px] text-zinc-400 leading-normal">
-                                    Analyzes code diffs automatically on every PR open or push.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-3 p-2.5 rounded-xl bg-zinc-950/40 border border-zinc-800/40">
-                            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 shrink-0 mt-0.5">
-                                <FaShieldAlt className="w-3.5 h-3.5" />
-                            </div>
-                            <div>
-                                <h2 className="text-xs font-semibold text-zinc-200">
-                                    Risk & Bug Detection
-                                </h2>
-                                <p className="text-[11px] text-zinc-400 leading-normal">
-                                    Catches edge cases, security flaws, and regression risks early.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-3 p-2.5 rounded-xl bg-zinc-950/40 border border-zinc-800/40">
-                            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 mt-0.5">
-                                <FaLightbulb className="w-3.5 h-3.5" />
-                            </div>
-                            <div>
-                                <h2 className="text-xs font-semibold text-zinc-200">
-                                    Actionable Recommendations
-                                </h2>
-                                <p className="text-[11px] text-zinc-400 leading-normal">
-                                    Actionable suggestions formatted as clean PR comments.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="mt-7">
-                        <button
-                            type="button"
-                            onClick={handleConnect}
-                            disabled={isConnecting}
-                            className="w-full relative group cursor-pointer inline-flex items-center justify-center gap-3 py-3.5 px-6 rounded-xl font-semibold text-sm bg-white text-zinc-950 hover:bg-zinc-200 transition-all duration-200 shadow-lg shadow-white/5 active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed"
-                        >
-                            {isConnecting ? (
-                                <>
-                                    <svg
-                                        className="animate-spin -ml-1 mr-2 h-4 w-4 text-zinc-950"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <circle
-                                            className="opacity-25"
-                                            cx="12"
-                                            cy="12"
-                                            r="10"
-                                            stroke="currentColor"
-                                            strokeWidth="4"
-                                        />
-                                        <path
-                                            className="opacity-75"
-                                            fill="currentColor"
-                                            d="M4 12a8 8 0 018-8v8H4z"
-                                        />
-                                    </svg>
-                                    <span>Connecting to GitHub...</span>
-                                </>
-                            ) : (
-                                <>
-                                    <FaGithub className="w-5 h-5" />
-                                    <span>Continue with GitHub</span>
-                                    <FaArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1 text-zinc-600" />
-                                </>
-                            )}
-                        </button>
-                    </div>
-
-                  
+                    <span className="font-semibold text-[15px] text-[#A7B0B8]">PR Review</span>
                 </div>
 
-               
+                <div className="flex flex-col gap-3.5">
+                    <h1 className="m-0 text-[34px] sm:text-[46px] leading-[1.08] font-extrabold tracking-[-0.03em]">
+                        Reviews that read
+                        <br />
+                        your code before
+                        <br />
+                        your teammates do.
+                    </h1>
+                    <p className="m-0 text-[17px] leading-[1.55] text-[#A7B0B8]">
+                        Connect GitHub and every pull request gets an automated review, posted as a comment where your team already works.
+                    </p>
+                </div>
+
+                <div className="flex flex-col border-t border-[#1E242B]">
+                    {FEATURES.map((feature) => (
+                        <div
+                            key={feature.n}
+                            className="flex gap-4 py-[18px] border-b border-[#1E242B]"
+                        >
+                            <span className="font-extrabold text-[13px] text-[#3DDC97] w-6 pt-0.5">
+                                {feature.n}
+                            </span>
+                            <div>
+                                <div className="font-semibold text-base">{feature.title}</div>
+                                <div className="text-sm leading-normal text-[#A7B0B8] mt-1">
+                                    {feature.body}
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="flex flex-col gap-3">
+                    <button
+                        type="button"
+                        onClick={handleConnect}
+                        disabled={isConnecting}
+                        className="h-14 border-0 rounded-xl bg-[#3DDC97] text-[#06130D] text-base font-extrabold flex items-center justify-center gap-2.5 hover:bg-[#4ee5a4] transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                        {isConnecting ? (
+                            <>
+                                <svg
+                                    className="animate-spin h-5 w-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        className="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        strokeWidth="4"
+                                    />
+                                    <path
+                                        className="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8v8H4z"
+                                    />
+                                </svg>
+                                Connecting to GitHub...
+                            </>
+                        ) : (
+                            <>
+                                <GitHubMark fill="#06130D" size={20} />
+                                Continue with GitHub
+                            </>
+                        )}
+                    </button>
+                    <div className="text-[13px] text-[#8D97A1] text-center">
+                        You choose which repositories to enable. Change it anytime.
+                    </div>
+                </div>
             </div>
         </main>
     );
