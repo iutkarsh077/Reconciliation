@@ -137,12 +137,12 @@ export async function POST(req) {
 
                 return {
                     filename: file.filename,
-                    status: file.status, 
+                    status: file.status,
                     additions: file.additions,
                     deletions: file.deletions,
                     changes: file.changes,
-                    patch: file.patch || null, 
-                    code, 
+                    patch: file.patch || null,
+                    code,
                     rawUrl: file.raw_url,
                     blobUrl: file.blob_url,
                 };
@@ -162,26 +162,26 @@ export async function POST(req) {
         let reviewComment = null;
         let commentUrl = null;
 
-        
-            try {
-                const formattedFiles = filesWithPatchesAndCode
-                    .map((file) => {
-                        let text = `### File: ${file.filename} (${file.status})\n`;
-                        if (file.patch) {
-                            text += `**Diff:**\n\`\`\`diff\n${file.patch}\n\`\`\`\n`;
-                        }
-                        if (file.code) {
-                            const codeSnippet =
-                                file.code.length > 3500
-                                    ? file.code.slice(0, 3500) + "\n... (truncated)"
-                                    : file.code;
-                            text += `**Full Code Context:**\n\`\`\`\n${codeSnippet}\n\`\`\`\n`;
-                        }
-                        return text;
-                    })
-                    .join("\n---\n");
 
-                const prompt = `
+        try {
+            const formattedFiles = filesWithPatchesAndCode
+                .map((file) => {
+                    let text = `### File: ${file.filename} (${file.status})\n`;
+                    if (file.patch) {
+                        text += `**Diff:**\n\`\`\`diff\n${file.patch}\n\`\`\`\n`;
+                    }
+                    if (file.code) {
+                        const codeSnippet =
+                            file.code.length > 3500
+                                ? file.code.slice(0, 3500) + "\n... (truncated)"
+                                : file.code;
+                        text += `**Full Code Context:**\n\`\`\`\n${codeSnippet}\n\`\`\`\n`;
+                    }
+                    return text;
+                })
+                .join("\n---\n");
+
+            const prompt = `
 You are an expert AI code reviewer. Conduct a detailed, professional code review for the following GitHub Pull Request.
 
 Pull Request Title: ${body.pull_request.title}
@@ -192,64 +192,71 @@ Branch: ${body.pull_request.head.ref} -> ${body.pull_request.base.ref}
 Changed Files and Diffs:
 ${formattedFiles}
 
-You MUST structure your response strictly into the following 3 sections using clean GitHub-flavored Markdown:
+You MUST structure your response strictly into the following 4 sections using clean GitHub-flavored Markdown:
 
-### 1. 🔍 What Has Been Changed
+### 1.  What Has Been Changed
 - Provide a clear, concise bulleted summary of all functional and structural changes across the files.
 
-### 2. ⚠️ Potential Risks & Edge Cases
+### 2.  Data Flow Diagram
+- Provide a clear Mermaid.js diagram illustrating how data, requests, or control flow across the changed components/files.
+- **Explicitly include specific function names, method names, or route handlers** in each node alongside a brief description of what that function does (e.g., \`A["Client Request"] --> B["POST /api/endpoint<br/>handlerName(): Validates & parses payload"] --> C["serviceFunction(): Fetches DB record / executes business logic"]\`).
+- Use valid Mermaid syntax inside a \`\`\`mermaid code block (prefer \`flowchart TD\` or \`sequenceDiagram\`).
+- Always wrap node text in double quotes to prevent syntax errors caused by parentheses, arrows, or brackets (e.g., \`NodeId["functionName(): What it does"]\`).
+- If the PR contains only static content, minor styling, or config changes with no data flow, provide a simple architectural diagram of the modified modules, or briefly state "No significant data flow changes in this PR."
+
+### 3.  Potential Risks & Edge Cases
 - Identify potential bugs, security vulnerabilities, edge cases, breaking changes, or performance bottlenecks. If no risks are found, state that clearly.
 
-### 3. 💡 Recommended Improvements
+### 4.  Recommended Improvements
 - Provide actionable suggestions, clean code improvements, best practices, or refactored code snippets to enhance code quality.
 `;
 
-                const completion = await openai.chat.completions.create({
-                    model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
-                    messages: [
-                        {
-                            role: "system",
-                            content:
-                                "You are an automated, high-precision AI Code Review assistant. Provide concise, clear, and actionable feedback in Markdown format.",
+            const completion = await openai.chat.completions.create({
+                model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
+                messages: [
+                    {
+                        role: "system",
+                        content:
+                            "You are an automated, high-precision AI Code Review assistant. Provide concise, clear, and actionable feedback in Markdown format.",
+                    },
+                    {
+                        role: "user",
+                        content: prompt,
+                    },
+                ],
+                temperature: 0.2,
+            });
+
+            reviewComment = completion.choices[0]?.message?.content;
+
+            if (reviewComment && accessToken) {
+                const commentResponse = await fetch(
+                    `https://api.github.com/repos/${owner}/${repo}/issues/${pullNumber}/comments`,
+                    {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                            Accept: "application/vnd.github+json",
+                            "X-GitHub-Api-Version": "2022-11-28",
+                            "Content-Type": "application/json",
                         },
-                        {
-                            role: "user",
-                            content: prompt,
-                        },
-                    ],
-                    temperature: 0.2,
-                });
-
-                reviewComment = completion.choices[0]?.message?.content;
-
-                if (reviewComment && accessToken) {
-                    const commentResponse = await fetch(
-                        `https://api.github.com/repos/${owner}/${repo}/issues/${pullNumber}/comments`,
-                        {
-                            method: "POST",
-                            headers: {
-                                Authorization: `Bearer ${accessToken}`,
-                                Accept: "application/vnd.github+json",
-                                "X-GitHub-Api-Version": "2022-11-28",
-                                "Content-Type": "application/json",
-                            },
-                            body: JSON.stringify({
-                                body: reviewComment,
-                            }),
-                        }
-                    );
-
-                    if (commentResponse.ok) {
-                        const commentData = await commentResponse.json();
-                        commentUrl = commentData.html_url;
-                        console.log(`Successfully posted PR review comment to PR #${pullNumber}:`, commentUrl);
-                    } else {
-                        console.error("Failed to post comment to GitHub PR:", await commentResponse.text());
+                        body: JSON.stringify({
+                            body: reviewComment,
+                        }),
                     }
+                );
+
+                if (commentResponse.ok) {
+                    const commentData = await commentResponse.json();
+                    commentUrl = commentData.html_url;
+                    console.log(`Successfully posted PR review comment to PR #${pullNumber}:`, commentUrl);
+                } else {
+                    console.error("Failed to post comment to GitHub PR:", await commentResponse.text());
                 }
-            } catch (aiError) {
-                console.error("Error during AI review or GitHub commenting:", aiError);
             }
+        } catch (aiError) {
+            console.error("Error during AI review or GitHub commenting:", aiError);
+        }
 
         return NextResponse.json({
             success: true,
