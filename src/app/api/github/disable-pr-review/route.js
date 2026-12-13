@@ -4,6 +4,7 @@ import axios from "axios";
 import dbConnect from "../../../../lib/dbconnect";
 import SubscribedRepos from "../../../../models/SubscribedRepo";
 import AIUser from "../../../../models/User";
+import CodeChunk from "../../../../models/CodeChunk";
 
 export async function POST(req) {
     try {
@@ -29,9 +30,8 @@ export async function POST(req) {
             );
         }
 
-        const user =
-            (await AIUser.findOne({ githubAccessToken: accessToken })) ||
-            (await AIUser.findOne({ githubUsername: owner }));
+        // Only the signed-in user's token is trusted, never the owner name from the request.
+        const user = await AIUser.findOne({ githubAccessToken: accessToken });
 
         if (!user) {
             return NextResponse.json(
@@ -91,6 +91,15 @@ export async function POST(req) {
         });
 
         // console.log("Removed from MongoDB SubscribedRepos:", deleted?._id);
+
+        // Delete the saved code unless another user still has this repo enabled.
+        const stillEnabled = await SubscribedRepos.exists({
+            repoUrl: `https://github.com/${owner}/${repo}`,
+        }).collation({ locale: "en", strength: 2 });
+
+        if (!stillEnabled) {
+            await CodeChunk.deleteMany({ repoFullName: `${owner}/${repo}`.toLowerCase() });
+        }
 
         return NextResponse.json({
             message: "PR review disabled and webhook removed successfully",
