@@ -50,6 +50,11 @@ export async function POST(req) {
             return NextResponse.json({ ignored: true, action });
         }
 
+        if (body.pull_request.base.ref !== body.repository.default_branch) {
+            console.log("This is not a master branch, so dont process the PR...")
+            return NextResponse.json({ ignored: true, reason: "not the default branch" });
+        }
+
         const owner = body.repository.owner.login;
         const repo = body.repository.name;
         const pullNumber = body.pull_request.number;
