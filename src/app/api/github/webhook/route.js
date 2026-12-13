@@ -14,16 +14,19 @@ export async function POST(req) {
         const signature = req.headers.get("x-hub-signature-256");
         const webhookSecret = process.env.GITHUB_WEBHOOK_SECRET;
 
-        if (webhookSecret && signature) {
-            const hmac = crypto.createHmac("sha256", webhookSecret);
-            const digest = "sha256=" + hmac.update(rawBody).digest("hex");
-            if (signature !== digest) {
-                console.error("Invalid GitHub webhook signature");
-                return NextResponse.json(
-                    { error: "Invalid signature" },
-                    { status: 401 }
-                );
-            }
+        if (!webhookSecret || !signature) {
+            return NextResponse.json({ error: "Invalid Credentials" }, { status: 401 })
+        }
+
+
+        const hmac = crypto.createHmac("sha256", webhookSecret);
+        const digest = "sha256=" + hmac.update(rawBody).digest("hex");
+        if (signature !== digest) {
+            console.error("Invalid GitHub webhook signature");
+            return NextResponse.json(
+                { error: "Invalid signature" },
+                { status: 401 }
+            );
         }
 
         const event = req.headers.get("x-github-event");
@@ -156,7 +159,7 @@ export async function POST(req) {
         //     title: body.pull_request.title,
         //     headSha,
         //     changedFilesCount: filesWithPatchesAndCode.length,
-            // filesWithPatchesAndCode
+        // filesWithPatchesAndCode
         // });
 
         let reviewComment = null;
