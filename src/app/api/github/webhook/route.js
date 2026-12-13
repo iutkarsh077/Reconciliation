@@ -1,8 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import crypto from "crypto";
 import dbConnect from "../../../../lib/dbconnect";
 import AIUser from "../../../../models/User";
+import SubscribedRepos from "../../../../models/SubscribedRepo";
 import OpenAI from "openai";
+import { updateRepo } from "../../../../lib/indexRepo";
+import { readPush } from "../../../../lib/indexing/push.js";
+
+// Push updates run in after(), which shares this limit (Vercel Hobby maximum).
+export const maxDuration = 300;
 
 const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
@@ -38,6 +44,35 @@ export async function POST(req) {
                 message: "Pong! Webhook connected successfully.",
                 zen: body.zen,
             });
+        }
+
+        if (event === "push") {
+            const push = readPush(body);
+            if (!push) {
+                return NextResponse.json({ ignored: true, reason: "not a push to the default branch" });
+            }
+
+            await dbConnect();
+
+            // Only repos someone has enabled, using that user's token.
+            const subscription = await SubscribedRepos.findOne({
+                $or: [{ repoUrl: push.repoUrl }, { repoId: String(push.repoId) }],
+            }).collation({ locale: "en", strength: 2 });
+            const subscriber = subscription && (await AIUser.findById(subscription.owner));
+
+            if (!subscriber?.githubAccessToken) {
+                return NextResponse.json({ ignored: true, reason: "repository is not enabled" });
+            }
+
+            after(async () => {
+                try {
+                    await updateRepo(push, subscriber.githubAccessToken);
+                } catch (error) {
+                    console.error(`[update] ${push.owner}/${push.repo} failed:`, error.message);
+                }
+            });
+
+            return NextResponse.json({ accepted: true });
         }
 
         if (event !== "pull_request") {

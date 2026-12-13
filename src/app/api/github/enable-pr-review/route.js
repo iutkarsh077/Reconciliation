@@ -1,7 +1,11 @@
 import dbConnect from "../../../../lib/dbconnect";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import SubscribedRepos from "../../../../models/SubscribedRepo";
 import AIUser from "../../../../models/User";
+import { indexRepo } from "../../../../lib/indexRepo";
+
+// Indexing runs in after(), which shares this limit (Vercel Hobby maximum).
+export const maxDuration = 300;
 
 export async function POST(req) {
     try {
@@ -43,7 +47,7 @@ export async function POST(req) {
                 body: JSON.stringify({
                     name: "web",
                     active: true,
-                    events: ["pull_request"],
+                    events: ["pull_request", "push"],
                     config: {
                         url: process.env.GITHUB_WEBHOOK_URL,
                         content_type: "json",
@@ -101,6 +105,28 @@ export async function POST(req) {
                     if (matchedHook?.id) {
                         hookId = matchedHook.id;
                     }
+
+                    // Hooks created before push updates existed only send pull_request events.
+                    const isOurHook = matchedHook?.config?.url === process.env.GITHUB_WEBHOOK_URL;
+                    if (isOurHook && !matchedHook.events?.includes("push")) {
+                        const patchRes = await fetch(
+                            `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/hooks/${matchedHook.id}`,
+                            {
+                                method: "PATCH",
+                                headers: {
+                                    Authorization: `Bearer ${accessToken}`,
+                                    Accept: "application/vnd.github+json",
+                                    "X-GitHub-Api-Version": "2022-11-28",
+                                    "Content-Type": "application/json",
+                                },
+                                body: JSON.stringify({ add_events: ["push"] }),
+                                cache: "no-store",
+                            }
+                        );
+                        if (!patchRes.ok) {
+                            console.error("Could not add push events to the existing webhook:", patchRes.status);
+                        }
+                    }
                 }
             } catch (err) {
                 console.error("Error retrieving existing webhook ID from GitHub:", err);
@@ -136,6 +162,15 @@ export async function POST(req) {
                 hookId: hookId,
             });
         }
+
+        // Save the repo's code and embeddings after the response is sent.
+        after(async () => {
+            try {
+                await indexRepo({ owner, repo, accessToken });
+            } catch (error) {
+                console.error(`[index] ${owner}/${repo} failed:`, error.message);
+            }
+        });
 
         return NextResponse.json({
             success: true,
