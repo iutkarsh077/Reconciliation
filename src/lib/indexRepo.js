@@ -4,8 +4,11 @@ import CodeChunk from "../models/CodeChunk";
 import { createGithubClient } from "./indexing/github.js";
 import { runIndex } from "./indexing/runIndex.js";
 import { runUpdate } from "./indexing/runUpdate.js";
+import { findRelatedCode } from "./indexing/related.js";
 
 export const EMBEDDING_MODEL = "text-embedding-3-small";
+// Atlas Vector Search index on codechunks.embedding (filters: repoId, path).
+export const CODE_INDEX = "code_index";
 
 let openai;
 function getOpenAI() {
@@ -56,6 +59,45 @@ export async function updateRepo(push, accessToken) {
         store,
         log: console,
     });
+}
+
+function searchCode(vector, { repoId, excludePaths, limit, numCandidates }) {
+    return CodeChunk.aggregate([
+        {
+            $vectorSearch: {
+                index: CODE_INDEX,
+                path: "embedding",
+                queryVector: vector,
+                numCandidates,
+                limit,
+                filter: { repoId, path: { $nin: excludePaths } },
+            },
+        },
+        {
+            $project: {
+                _id: 0,
+                path: 1,
+                startLine: 1,
+                endLine: 1,
+                text: 1,
+                score: { $meta: "vectorSearchScore" },
+            },
+        },
+    ]);
+}
+
+// Saved, unchanged code similar to a PR's changes. files: GitHub's PR files list.
+export async function relatedCode({ owner, repo, repoId, files }) {
+    await dbConnect();
+    return findRelatedCode(
+        { name: `${owner}/${repo}`, repoId, files },
+        {
+            hasCode: async (id) => Boolean(await CodeChunk.exists({ repoId: id })),
+            embed,
+            search: searchCode,
+            log: console,
+        }
+    );
 }
 
 export default indexRepo;

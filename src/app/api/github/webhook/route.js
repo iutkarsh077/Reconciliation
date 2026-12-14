@@ -4,8 +4,9 @@ import dbConnect from "../../../../lib/dbconnect";
 import AIUser from "../../../../models/User";
 import SubscribedRepos from "../../../../models/SubscribedRepo";
 import OpenAI from "openai";
-import { updateRepo } from "../../../../lib/indexRepo";
+import { updateRepo, relatedCode } from "../../../../lib/indexRepo";
 import { readPush } from "../../../../lib/indexing/push.js";
+import { formatRelated } from "../../../../lib/indexing/related.js";
 
 // Push updates run in after(), which shares this limit (Vercel Hobby maximum).
 export const maxDuration = 300;
@@ -202,6 +203,15 @@ export async function POST(req) {
         // filesWithPatchesAndCode
         // });
 
+        // Similar unchanged code from the saved copy of the repo. On any failure the review runs without it.
+        let relatedSection = "";
+        try {
+            const related = await relatedCode({ owner, repo, repoId: body.repository.id, files });
+            relatedSection = formatRelated(related.pieces);
+        } catch (error) {
+            console.error(`[related] ${owner}/${repo} failed:`, error.message);
+        }
+
         let reviewComment = null;
         let commentUrl = null;
 
@@ -234,7 +244,10 @@ Branch: ${body.pull_request.head.ref} -> ${body.pull_request.base.ref}
 
 Changed Files and Diffs:
 ${formattedFiles}
-
+${relatedSection ? `
+Related Code From the Repository (NOT changed in this PR, from the default branch; use it only to understand the change, do not review it):
+${relatedSection}
+` : ""}
 You MUST structure your response strictly into the following 4 sections using clean GitHub-flavored Markdown:
 
 ### 1.  What Has Been Changed

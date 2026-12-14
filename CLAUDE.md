@@ -58,7 +58,7 @@ Push to default branch ──► /api/github/webhook ──► (after response) 
 
 `SubscribedRepository` (`src/models/SubscribedRepo.js`): `repoName`, `repoUrl`, `repoId` (string), `owner` (ref to `AIUser`), `hookId` (number).
 
-`CodeChunk` (`src/models/CodeChunk.js`, collection `codechunks`): one piece of a file from an enabled repo. `repoId` (GitHub's number), `repoFullName` (lowercase `owner/repo`), `commitSha`, `runId`, `path`, `startLine`, `endLine`, `text` (starts with `// File: <path> (lines a-b)`), `embedding` (1536 numbers). No vector search index yet.
+`CodeChunk` (`src/models/CodeChunk.js`, collection `codechunks`): one piece of a file from an enabled repo. `repoId` (GitHub's number), `repoFullName` (lowercase `owner/repo`), `commitSha`, `runId`, `path`, `startLine`, `endLine`, `text` (starts with `// File: <path> (lines a-b)`), `embedding` (1536 numbers). Atlas Vector Search index `code_index` (created by hand in Atlas): `embedding` as vector (1536, cosine), `repoId` and `path` as filters.
 
 ## Functions and their data flow
 
@@ -257,14 +257,31 @@ raw body + x-hub-signature-256
   GET the PR diff
   GET changed files (first 100)
   for each file with a patch that is not removed: GET full content at the head commit
+  relatedCode(...)  similar unchanged code (errors logged as "[related] owner/repo failed",
+                    then the review goes on without it)
   build prompt: title, description, branches, each file's patch and
-      first 3500 characters of content
+      first 3500 characters of content, then "Related Code" if any
   OpenAI ──► review with 4 sections (changes, Mermaid diagram, risks, improvements)
   post it as a PR comment (only if there is a token)
   ──► JSON with the review, diff and files
 ```
 
-The model sees only the changed files, not the rest of the repo.
+The model sees the changed files plus up to about 24,000 characters of similar saved code.
+
+**`relatedCode({ owner, repo, repoId, files })`** (`indexRepo.js`) connects OpenAI and `CodeChunk` (`$vectorSearch` on `code_index`) and calls `findRelatedCode`.
+
+**`findRelatedCode({ name, repoId, files }, { hasCode, embed, search, log })`** (`related.js`)
+
+```
+exclude every changed path (and a rename's old path): the saved copy is the old version
+files with a patch, not removed, first 10 ──► nothing, or nothing saved for repoId ──► []
+query per file = "File: <path>\n<patch>" (cut to 8,000 characters) ──► one embed() call
+search(vector, { repoId, excludePaths, limit 5, numCandidates 100 }) per file
+mergePieces(): one copy of each piece (best score), closest first, up to 24,000 characters
+log "[related] owner/repo: N pieces from M files"
+```
+
+**`formatRelated(pieces)`**: each piece in its own code block.
 
 ### Redux
 
@@ -295,8 +312,5 @@ The model sees only the changed files, not the rest of the repo.
 
 ## Planned, not built
 
-Use the saved code during reviews:
-
-- An Atlas Vector Search index on `codechunks.embedding` (1536 dimensions, cosine), with `repoId` and `path` as filter fields.
-- On each PR, embed the changes and search the same repo, excluding changed files; add the top results to the prompt.
-- Also fetch files named in the changed files' import lines.
+- During reviews, also fetch files named in the changed files' import lines (only vector search is built).
+- Run the review in `after()` so GitHub gets a reply within 10 seconds.
